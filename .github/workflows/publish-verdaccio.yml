@@ -25,13 +25,6 @@ jobs:
     runs-on: ubuntu-latest
 
     # ====================================================================
-    # 🔧 PER-PROJECT CONFIG — change this ONE line when copying to a new project
-    # ====================================================================
-    defaults:
-      run:
-        working-directory: .
-
-    # ====================================================================
     # 🌐 SHARED CONFIG — same across all your projects, rarely changes
     # ====================================================================
     env:
@@ -59,6 +52,7 @@ jobs:
       #                Falls back to `name` if displayName is not set in package.json.
       - name: Extract Package Info
         id: pkg-info
+        working-directory: ${{ contains(inputs.tag || github.ref_name, '-preview.') && 'Packages/src' || '.' }}
         run: |
           echo "name=$(node -p "require('./package.json').name")" >> $GITHUB_OUTPUT
           echo "version=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
@@ -66,6 +60,7 @@ jobs:
 
       # Step 4: Pack and publish to Verdaccio using the secure token.
       - name: Publish to Verdaccio
+        working-directory: ${{ contains(inputs.tag || github.ref_name, '-preview.') && 'Packages/src' || '.' }}
         run: |
           if [[ "$RELEASE_TAG" != "v$PACKAGE_VERSION" ]]; then
             echo "Tag $RELEASE_TAG does not match package version $PACKAGE_VERSION" >&2
