@@ -1,0 +1,39 @@
+name: Repair ParticleEffectForUGUI release tags
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  repair:
+    if: github.repository == 'thanhdv143fork/ParticleEffectForUGUI' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and move the three release tags together
+        shell: bash
+        run: |
+          set -euo pipefail
+          leases=()
+          updates=()
+          while read -r version previous expected; do
+            branch="refs/heads/release-particle-$version"
+            tag="refs/tags/v$version"
+            git fetch --no-tags --depth=1 origin "$branch"
+            actual="$(git rev-parse FETCH_HEAD)"
+            if [[ "$actual" != "$expected" ]]; then
+              echo "Source branch for $tag changed" >&2
+              exit 1
+            fi
+            if [[ "$(git ls-remote --refs origin "$tag" | cut -f1)" != "$previous" ]]; then
+              echo "Current value of $tag changed" >&2
+              exit 1
+            fi
+            leases+=("--force-with-lease=$tag:$previous")
+            updates+=("$expected:$tag")
+          done <<'TAGS'
+          4.15.0 6117c387c7da02e918830b4b3202123c8ba84763 6ad2388496b4355fe6fda5eac2aea2c018fa2319
+          4.15.1 6117c387c7da02e918830b4b3202123c8ba84763 d3d52f0ba9eff5e170cbea967154709965d1d61e
+          5.0.0-preview.25 21c1a9d72e7030d3a0667dd1bbc6a68b4311daf8 a681b20fcd46071bc2a4d4e3f5c21d872b122c04
+          TAGS
+          git push --atomic "${leases[@]}" origin "${updates[@]}"
