@@ -58,3 +58,4 @@ Automatically updated by the [Sync Upstream](.github/workflows/sync-upstream.yml
 | 2026-12-17 08:29:51 | mob-sakai/ParticleEffectForUGUI | d3d52f0 | Already up to date |
 | 2026-12-18 08:20:48 | mob-sakai/ParticleEffectForUGUI | d3d52f0 | Already up to date |
 | 2026-12-19 07:57:38 | mob-sakai/ParticleEffectForUGUI | d3d52f0 | Already up to date |
+| 2026-12-20 08:14:51 | mob-sakai/ParticleEffectForUGUI | d3d52f0 | Already up to date |
